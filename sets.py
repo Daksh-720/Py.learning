@@ -33,3 +33,18 @@ print(A & B)     #Another method to print INTERSECTION
 print(A.symmetric_difference(B))
 print(A ^ B)     #Another method to print Symmetric_difference
 
+
+
+
+
+X = {1,2}
+Y = {1, 2, 3, 4}
+Z = {5, 6}
+
+print(X.issubset(Y))
+print(Y.issuperset(X))
+print(X.isdisjoint(Z))
+
+
+frost = frozenset([2, 2, 2, 1])
+print(frost)
