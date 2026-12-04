@@ -27,3 +27,18 @@ else:
     result = n4
 
 print("The greatest number of 4 is: ", result)
+
+
+
+#Perscent check
+
+m1 = int(input("Enter sub1 marks: "))
+m2 = int(input("Enter sub2 marks: "))
+m3 = int(input("Enter sub3 marks: "))
+
+mark_ch = (100 * (m1 + m2 + m3))/300
+
+if(mark_ch >= 40 and m1 >= 33 and m2 >= 33 and m3 >= 33):
+    print("Pass")
+else:
+    print("Fail")
