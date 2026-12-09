@@ -53,3 +53,28 @@ s1 = Son()
 s1.house()
 s1.car()
 s1.hobby()
+
+
+# Hybrid inheritence
+
+class Person:
+    def name(self):
+        print("This is a person class")
+
+class Student(Person):
+    def student(self):
+        print("I am studying")
+
+class Employee:
+    def work(self):
+        print("I am working")
+
+class workingstudent(Student, Employee):
+    def manage(self):
+        print("I am managing both work and study")
+
+w1 = workingstudent()
+w1.name()
+w1.student()
+w1.work()
+w1.manage()
