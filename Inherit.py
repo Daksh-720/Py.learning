@@ -33,3 +33,23 @@ c1 = child()
 c1.skills()
 c1.talent()
 c1.hobbies()
+
+
+# Multilevel inheritence
+
+class Grandfather:
+    def house(self):
+        print("Grandfather owns house")
+
+class Father(Grandfather):
+    def car(self):
+        print("Father owns car")
+
+class Son(Father):
+    def hobby(self):
+        print("Son has a hobby")
+
+s1 = Son()
+s1.house()
+s1.car()
+s1.hobby()
