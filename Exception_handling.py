@@ -1,6 +1,9 @@
-n1 = 25
-n2 = 0
-try:
-    print(n1/n2)
-except ZeroDivisionError:
-    print("Number cannot be divided by Zero!!") 
+while True:
+    try:
+        n1 = int(input("Enter n1: "))
+        n2 = int(input("Enter n2: "))
+        print(n1/n2)
+    except ValueError:
+               print("Enter integer values only!!")
+    except ZeroDivisionError:
+               print("Number cannot be divided by Zero!!")
