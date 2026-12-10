@@ -1,4 +1,4 @@
-class insufficientBalance(Exception):
+class insufficientBalance(Exception):       #we can also create exception by function(def)
     pass
 
 balance = 2000
