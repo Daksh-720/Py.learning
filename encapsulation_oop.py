@@ -37,3 +37,4 @@ s3 = Student3()
 print(s1.marks)  # Accessible from anywhere
 print(s2._marks2)  # Accessible, but intended for internal use
 print(s3.get_marks())  # Accessible through a method
+
