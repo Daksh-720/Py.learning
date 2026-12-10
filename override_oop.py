@@ -4,7 +4,7 @@ class Animal:
 
 class Dog(Animal):
     def sound(self):
-        super().sound()    #super automatically calls parent class methods when child class method is run
+        super().sound()    #super automatically calls parent class methods when child class method runs
         print("Dog Barks!")
 
 
