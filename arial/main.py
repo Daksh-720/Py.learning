@@ -1,5 +1,6 @@
 import soundcard as sc
 import numpy as np
+import matplotlib.pyplot as plt
 import time
 
 #get default output device
@@ -20,16 +21,25 @@ with loopback.recorder(
     samplerate = sample_rate,
     channels = 2
 ) as recorder:
+
+    plt.ion()
+    plt.figure()
+
     while True:
         audio = recorder.record(
             numframes = chunk_size
         )
 
-        print("shape:", audio.shape)
-        print("1st 10 samples:", audio[:10])
-
         #Calculate RMS volume
         rms = np.sqrt(np.mean(audio**2))
         print(f"Rms volume: {rms:.5f}")
 
-        time.sleep(0.01)
+
+        #using matplotlib to have animated waveforms
+        plt.clf()
+        plt.plot(audio[:500,0])
+        plt.ylim(-1, 1)
+        plt.title("arial - System Sound waveform")
+        plt.xlabel("Samples")
+        plt.ylabel("Amplitude")
+        plt.pause(0.01)
