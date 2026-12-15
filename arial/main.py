@@ -34,12 +34,18 @@ with loopback.recorder(
         rms = np.sqrt(np.mean(audio**2))
         print(f"Rms volume: {rms:.5f}")
 
+        mono = np.mean(audio, axis=1)
+        fft_data = np.fft.rfft(mono)
+        magnitude = np.abs(fft_data)
+        print("FFT shape:", fft_data.shape)
+        print("Magnitude shape:", magnitude.shape)
 
-        #using matplotlib to have animated waveforms
+        groups = np.array_split(magnitude[1:], 40)
+        bars = [np.mean(group) for group in groups]
+
+
         plt.clf()
-        plt.plot(audio[:500,0])
-        plt.ylim(-1, 1)
-        plt.title("arial - System Sound waveform")
-        plt.xlabel("Samples")
-        plt.ylabel("Amplitude")
+        plt.bar(range(40), bars)
+        plt.ylim(0, max(bars) * 1.2)
+        plt.title("arial - Systems sound visual")
         plt.pause(0.01)
