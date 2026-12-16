@@ -23,7 +23,10 @@ with loopback.recorder(
 ) as recorder:
 
     plt.ion()
-    plt.figure()
+    fig, ax = plt.subplots()
+    bar_container = ax.bar(range(40), np.zeros(40))
+    ax.set_ylim(0, 100)
+    ax.set_title("arial - Systems sound visual")
 
     while True:
         audio = recorder.record(
@@ -44,8 +47,7 @@ with loopback.recorder(
         bars = [np.mean(group) for group in groups]
 
 
-        plt.clf()
-        plt.bar(range(40), bars)
-        plt.ylim(0, max(bars) * 1.2)
-        plt.title("arial - Systems sound visual")
+        for bar, height in zip(bar_container, bars):
+            bar.set_height(height)
+        fig.canvas.draw_idle()
         plt.pause(0.01)
