@@ -24,6 +24,7 @@ smooth_bars = np.zeros(number_of_bars)
 
 plt.ion()
 fig, ax = plt.subplots()
+bar_positions = np.arange(-20, 20)
 
 bar_container = ax.bar(
     range(number_of_bars),
