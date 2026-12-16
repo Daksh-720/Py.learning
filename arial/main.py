@@ -1,78 +1,113 @@
 import soundcard as sc
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
 import time
+import threading
+
+
+SR = 48000
+CHUNK = 512
+FFT_SIZE = 4096
+BARS = 48
+FMIN = 40
+FMAX = 16000
+ATTACK = 0.65
+GRAVITY = 0.0035
+SPATIAL = 0.65
 
 #get default output device
 speaker  = sc.default_speaker()
 print("Output device:", speaker.name)
-
 #Get loopback interface
 loopback = sc.get_microphone(
     id = speaker.name,
     include_loopback = True
 )
 
-sample_rate = 48000
-chunk_size = 1024
-buffer_size = 4096
-number_of_bars = 40
+ring = np.zeros(FFT_SIZE)
+lock = threading.Lock()
+running = True
 
-audio_buffer = np.zeros(buffer_size)
-window = np.hanning(buffer_size)
-smooth_bars = np.zeros(number_of_bars)
+def capture():
+    global ring
+    with loopback.recorder(samplerate = SR, channels = 2) as rec:
+        while running:
+            data = rec.record(numframes=CHUNK)
+            mono = data.mean(axis=1)
+            with lock:
+                ring[:-CHUNK] = ring[CHUNK:]
+                ring[-CHUNK:] = mono
 
-plt.ion()
-fig, ax = plt.subplots()
-bar_positions = np.arange(-20, 20)
-
-bar_container = ax.bar(
-    range(number_of_bars),
-    np.zeros(number_of_bars),
-    width=0.85
-)
-
-ax.set_ylim(0, 1.1)
-ax.set_xlim(-1, number_of_bars)
-ax.set_title("arial - Systems sound visualiser")
+threading.Thread(target=capture, daemon=True).start()
 
 
-print("arial is Lisntening")
-with loopback.recorder(
-    samplerate = sample_rate,
-    channels = 2
-) as recorder:
+window = np.hanning(FFT_SIZE)
+freqs = np.fft.rfftfreq(FFT_SIZE, 1 / SR)
+edges = np.geomspace(FMIN, FMAX, BARS + 1)
+centers = np.sqrt(edges[:-1] * edges[1:])
+bin_w = SR / FFT_SIZE
+lo = np.floor(edges[:-1] / bin_w).astype(int)
+hi = np.maximum(lo + 1, np.floor(edges[1:] / bin_w).astype(int))
+eq = (centers / centers[0]) ** 0.4      # highs carry less energy, boost them
 
-    while True:
-        audio = recorder.record(
-            numframes = chunk_size
-        )
+bars = np.zeros(BARS)
+fall = np.zeros(BARS)
+sens = 1.0
 
-        mono = np.mean(audio, axis=1)
+fig, ax = plt.subplots(figsize=(10, 4))
+fig.patch.set_facecolor("black")
+ax.set_facecolor("black")
+ax.set_ylim(0, 1)
+ax.set_xlim(-0.5, BARS - 0.5)
+ax.axis("off")
+cont = ax.bar(range(BARS), np.zeros(BARS), width=0.8, color="#00e5ff")
+for r in cont:
+    r.set_animated(True)
 
-        audio_buffer[:-chunk_size] = audio_buffer[chunk_size:]
-        audio_buffer[-chunk_size:] = mono
-        windowed_audio = audio_buffer * window
-        fft_data = np.fft.rfft(windowed_audio)
 
-        magnitude = (2 * np.abs(fft_data) / np.sum(window))
-        groups  = np.array_split(magnitude[1:], number_of_bars)
+def update(_):
+    global bars, fall, sens
+    with lock:
+        x = ring.copy()
+    spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
 
-        bars = np.array([np.mean(group) for group in groups])
+    new = np.empty(BARS)
+    for i in range(BARS):
+        if hi[i] - lo[i] <= 1:  # narrow low bands: interpolate
+            new[i] = np.interp(centers[i], freqs, spec)
+        else:
+            new[i] = spec[lo[i]:hi[i]].max()
 
-        #Calculate RMS volume
-        rms = np.sqrt(np.mean(audio**2))
-        print(f"Rms volume: {rms:.5f}")
+    new = np.sqrt(new) * eq * sens
 
-        target_bars = np.array(bars)
-        speed = np.where(
-            target_bars > smooth_bars,
-            0.25,
-            0.08
-        )
-        smooth_bars += (target_bars - smooth_bars) * speed
+    # auto sensitivity (cava autosens)
+    peak = new.max()
+    if peak > 1.0:
+        sens *= 0.97
+    elif peak < 0.6:
+        sens = min(sens * 1.003, 200)
+    new = np.clip(new, 0, 1)
 
-        for bar, height in zip(bar_container, smooth_bars):
-            bar.set_height(height)
-        fig.canvas.draw_idle()
-        plt.pause(0.01)
+    # spatial smoothing: each bar lifts its neighbours a bit
+    for i in range(1, BARS):
+        new[i] = max(new[i], new[i - 1] * SPATIAL)
+    for i in range(BARS - 2, -1, -1):
+        new[i] = max(new[i], new[i + 1] * SPATIAL)
+
+    # fast attack + gravity fall
+    rising = new > bars
+    fall = np.where(rising, 0.0, fall + GRAVITY)
+    bars = np.where(rising, bars + (new - bars) * ATTACK, bars - fall)
+    bars = np.clip(bars, 0, 1)
+
+    for r, h in zip(cont, bars):
+        r.set_height(h)
+    return list(cont)
+
+
+ani = FuncAnimation(fig, update, interval=16, blit=True, cache_frame_data=False)
+try:
+    plt.show()
+finally:
+    running = False
