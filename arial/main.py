@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 import time
 import threading
+import sys
 
 
 SR = 48000
@@ -15,6 +16,11 @@ FMAX = 16000
 ATTACK = 0.65
 GRAVITY = 0.0035
 SPATIAL = 0.65
+
+# Terminal setup
+sys.stdout.write("\033[2J")
+sys.stdout.write("\033[?25l")
+sys.stdout.flush()
 
 #get default output device
 speaker  = sc.default_speaker()
@@ -61,7 +67,7 @@ ax.set_facecolor("black")
 ax.set_ylim(0, 1)
 ax.set_xlim(-0.5, BARS - 0.5)
 ax.axis("off")
-cont = ax.bar(range(BARS), np.zeros(BARS), width=0.8, color="#00e5ff")
+cont = ax.bar(range(BARS), np.zeros(BARS), width=0.8, color="#ffffff")
 for r in cont:
     r.set_animated(True)
 
