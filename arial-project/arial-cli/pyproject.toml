@@ -4,11 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arial-cli"
-version = "0.1.1"
-description = "Terminal audio visualiser, cava-style"
+version = "1.1.1"
+description = "Terminal audio visualiser"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = ["numpy", "soundcard"]
+authors = [{ name = "Daksh.ISO" }]
+license = "MIT"
+
+[project.urls]
+Homepage = "https://github.com/Daksh-720/arial"
 
 [project.scripts]
 arial = "arial.main:main"

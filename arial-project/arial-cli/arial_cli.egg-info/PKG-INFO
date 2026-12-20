@@ -1,7 +1,10 @@
 Metadata-Version: 2.4
 Name: arial-cli
-Version: 0.1.0
+Version: 1.1.1
 Summary: Terminal audio visualiser, cava-style
+Author: Daksh Salvi
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/Daksh-720/arial
 Requires-Python: >=3.8
 Description-Content-Type: text/markdown
 Requires-Dist: numpy
