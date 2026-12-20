@@ -1,11 +1,9 @@
 import soundcard as sc
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
 import time
 import threading
 import sys
-
+import shutil
 
 SR = 48000
 CHUNK = 512
@@ -16,6 +14,8 @@ FMAX = 16000
 ATTACK = 0.65
 GRAVITY = 0.0150
 SPATIAL = 0.65
+ROWS = 20
+BLOCKS = " ▁▂▃▄▅▆▇█"
 
 # Terminal setup
 sys.stdout.write("\033[2J")
@@ -61,16 +61,6 @@ fall = np.zeros(BARS)
 sens = 1.0
 peaks = np.full(BARS, 0.01)
 
-fig, ax = plt.subplots(figsize=(10, 4))
-fig.patch.set_facecolor("black")
-ax.set_facecolor("black")
-ax.set_ylim(0, 1)
-ax.set_xlim(-0.5, BARS - 0.5)
-ax.axis("off")
-cont = ax.bar(range(BARS), np.zeros(BARS), width=0.8, color="#ffffff")
-for r in cont:
-    r.set_animated(True)
-
 
 def update(_):
     global bars, fall, sens, peaks
@@ -112,8 +102,3 @@ def update(_):
     return list(cont)
 
 
-ani = FuncAnimation(fig, update, interval=16, blit=True, cache_frame_data=False)
-try:
-    plt.show()
-finally:
-    running = False
