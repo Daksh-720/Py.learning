@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arial"
+version = "0.1.0"
+description = "Terminal audio visualiser, cava-style"
+requires-python = ">=3.8"
+dependencies = ["numpy", "soundcard"]
+
+[project.scripts]
+arial = "arial.main:main"
+
+[tool.setuptools]
+packages = ["arial"]
