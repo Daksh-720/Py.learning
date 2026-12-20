@@ -8,13 +8,11 @@ import shutil
 SR = 48000
 CHUNK = 512
 FFT_SIZE = 4096
-BARS = 48
 FMIN = 40
 FMAX = 16000
 ATTACK = 0.1
 GRAVITY = 0.003
 SPATIAL = 0.65
-ROWS = 20
 BLOCKS = " ▁▂▃▄▅▆▇█"
 
 
@@ -63,7 +61,6 @@ def main():
     freqs = np.fft.rfftfreq(FFT_SIZE, 1 / SR)
     size = None
     sens = 1.0
-    peaks = np.full(BARS, 0.01)
 
 
     try:
@@ -82,8 +79,8 @@ def main():
                 x = ring.copy()
             spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
 
-            new = np.empty(BARS)
-            for i in range(BARS):
+            new = np.empty(n)
+            for i in range(n):
                 if hi[i] - lo[i] <= 1:  # narrow low bands: interpolate
                     new[i] = np.interp(centers[i], freqs, spec)
                 else:
@@ -100,9 +97,9 @@ def main():
             new = np.clip(new, 0, 1)
 
             # spatial smoothing: each bar lifts its neighbours a bit
-            for i in range(1, BARS):
+            for i in range(1, n):
                 new[i] = max(new[i], new[i - 1] * SPATIAL)
-            for i in range(BARS - 2, -1, -1):
+            for i in range(n - 2, -1, -1):
                 new[i] = max(new[i], new[i + 1] * SPATIAL)
 
             # fast attack + gravity fall
@@ -111,10 +108,10 @@ def main():
             bars = np.where(rising, bars + (new - bars) * ATTACK, bars - fall)
             bars = np.clip(bars, 0, 1)
 
-            eighths = (bars * ROWS * 8).astype(int)
+            eighths = (bars * rows * 8).astype(int)
             sys.stdout.write("\033[H")            # cursor to top-left
-            for r in range(ROWS):
-                level = (ROWS - 1 - r) * 8
+            for r in range(rows):
+                level = (rows - 1 - r) * 8
                 line = ""
                 for e in eighths:
                     k = min(max(e - level, 0), 8)
