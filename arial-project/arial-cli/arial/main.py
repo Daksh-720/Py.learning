@@ -27,7 +27,7 @@ def make_bands(n):
     eq = (centers / centers[0]) ** 0.2
     return centers, lo, hi, eq
 
-    
+
 def main():
     # Terminal setup
     sys.stdout.write("\033[2J")
@@ -61,20 +61,23 @@ def main():
 
     window = np.hanning(FFT_SIZE)
     freqs = np.fft.rfftfreq(FFT_SIZE, 1 / SR)
-    edges = np.geomspace(FMIN, FMAX, BARS + 1)
-    centers = np.sqrt(edges[:-1] * edges[1:])
-    bin_w = SR / FFT_SIZE
-    lo = np.floor(edges[:-1] / bin_w).astype(int)
-    hi = np.maximum(lo + 1, np.floor(edges[1:] / bin_w).astype(int))
-    eq = (centers / centers[0]) ** 0.2     # highs carry less energy, boost them
-    bars = np.zeros(BARS)
-    fall = np.zeros(BARS)
+    size = None
     sens = 1.0
     peaks = np.full(BARS, 0.01)
 
 
     try:
         while True:
+            cols, lines = shutil.get_terminal_size()
+            rows = max(lines - 1, 4)
+            n = max(cols // 2, 8)          # each bar is 2 characters wide
+            if (n, rows) != size:
+                size = (n, rows)
+                centers, lo, hi, eq = make_bands(n)
+                bars = np.zeros(n)
+                fall = np.zeros(n)
+                sys.stdout.write("\033[2J")
+
             with lock:
                 x = ring.copy()
             spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
