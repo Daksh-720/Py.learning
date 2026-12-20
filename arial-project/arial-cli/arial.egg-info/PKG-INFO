@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: arial
+Version: 0.1.0
+Summary: Terminal audio visualiser, cava-style
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+Requires-Dist: numpy
+Requires-Dist: soundcard
+
+# arial
+
+An audio visualiser for your terminal. It listens to your system audio and draws smooth, reactive bars.
+
+## Install
+
+    pip install arial-cli
+
+## Run
+
+    arial
+
+Press Ctrl+C to quit.
+
