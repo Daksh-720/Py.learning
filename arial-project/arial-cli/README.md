@@ -11,3 +11,4 @@ An audio visualiser for your terminal. It listens to your system audio and draws
     arial
 
 Press Ctrl+C to quit.
+
