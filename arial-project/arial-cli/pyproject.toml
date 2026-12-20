@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "arial"
+name = "arial-cli"
 version = "0.1.0"
 description = "Terminal audio visualiser, cava-style"
 readme = "README.md"

@@ -1,0 +1,2 @@
+[console_scripts]
+arial = arial.main:main

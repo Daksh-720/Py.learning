@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+arial/__init__.py
+arial/main.py
+arial_cli.egg-info/PKG-INFO
+arial_cli.egg-info/SOURCES.txt
+arial_cli.egg-info/dependency_links.txt
+arial_cli.egg-info/entry_points.txt
+arial_cli.egg-info/requires.txt
+arial_cli.egg-info/top_level.txt

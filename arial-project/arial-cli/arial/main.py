@@ -17,6 +17,17 @@ SPATIAL = 0.65
 ROWS = 20
 BLOCKS = " ▁▂▃▄▅▆▇█"
 
+
+def make_bands(n):
+    edges = np.geomspace(FMIN, FMAX, n + 1)
+    centers = np.sqrt(edges[:-1] * edges[1:])
+    bin_w = SR / FFT_SIZE
+    lo = np.floor(edges[:-1] / bin_w).astype(int)
+    hi = np.maximum(lo + 1, np.floor(edges[1:] / bin_w).astype(int))
+    eq = (centers / centers[0]) ** 0.2
+    return centers, lo, hi, eq
+
+    
 def main():
     # Terminal setup
     sys.stdout.write("\033[2J")
