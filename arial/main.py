@@ -62,43 +62,56 @@ sens = 1.0
 peaks = np.full(BARS, 0.01)
 
 
-def update(_):
-    global bars, fall, sens, peaks
-    with lock:
-        x = ring.copy()
-    spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
+try:
+    while True:
+        with lock:
+            x = ring.copy()
+        spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
 
-    new = np.empty(BARS)
-    for i in range(BARS):
-        if hi[i] - lo[i] <= 1:  # narrow low bands: interpolate
-            new[i] = np.interp(centers[i], freqs, spec)
-        else:
-            new[i] = spec[lo[i]:hi[i]].max()
+        new = np.empty(BARS)
+        for i in range(BARS):
+            if hi[i] - lo[i] <= 1:  # narrow low bands: interpolate
+                new[i] = np.interp(centers[i], freqs, spec)
+            else:
+                new[i] = spec[lo[i]:hi[i]].max()
 
-    new = np.sqrt(new) * eq * sens
+        new = np.sqrt(new) * eq * sens
 
-    # auto sensitivity (cava autosens)
-    peak = new.max()
-    if peak > 1.0:
-        sens *= 0.97
-    elif peak < 0.6:
-        sens = min(sens * 1.003, 200)
-    new = np.clip(new, 0, 1)
+        # auto sensitivity (cava autosens)
+        peak = new.max()
+        if peak > 1.0:
+            sens *= 0.97
+        elif peak < 0.6:
+            sens = min(sens * 1.003, 200)
+        new = np.clip(new, 0, 1)
 
-    # spatial smoothing: each bar lifts its neighbours a bit
-    for i in range(1, BARS):
-        new[i] = max(new[i], new[i - 1] * SPATIAL)
-    for i in range(BARS - 2, -1, -1):
-        new[i] = max(new[i], new[i + 1] * SPATIAL)
+        # spatial smoothing: each bar lifts its neighbours a bit
+        for i in range(1, BARS):
+            new[i] = max(new[i], new[i - 1] * SPATIAL)
+        for i in range(BARS - 2, -1, -1):
+            new[i] = max(new[i], new[i + 1] * SPATIAL)
 
-    # fast attack + gravity fall
-    rising = new > bars
-    fall = np.where(rising, 0.0, fall + GRAVITY)
-    bars = np.where(rising, bars + (new - bars) * ATTACK, bars - fall)
-    bars = np.clip(bars, 0, 1)
+        # fast attack + gravity fall
+        rising = new > bars
+        fall = np.where(rising, 0.0, fall + GRAVITY)
+        bars = np.where(rising, bars + (new - bars) * ATTACK, bars - fall)
+        bars = np.clip(bars, 0, 1)
 
-    for r, h in zip(cont, bars):
-        r.set_height(h)
-    return list(cont)
+        eighths = (bars * ROWS * 8).astype(int)
+        sys.stdout.write("\033[H")            # cursor to top-left
+        for r in range(ROWS):
+            level = (ROWS - 1 - r) * 8
+            line = ""
+            for e in eighths:
+                k = min(max(e - level, 0), 8)
+                line += BLOCKS[k] + " "
+            sys.stdout.write(line + "\n")
+        sys.stdout.flush()
+        time.sleep(1 / 60)
+except KeyboardInterrupt:
+    pass
+finally:
+    running = False
+    sys.stdout.write("\033[?25h\033[0m\033[2J\033[H")
 
 
