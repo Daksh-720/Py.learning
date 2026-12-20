@@ -55,11 +55,11 @@ centers = np.sqrt(edges[:-1] * edges[1:])
 bin_w = SR / FFT_SIZE
 lo = np.floor(edges[:-1] / bin_w).astype(int)
 hi = np.maximum(lo + 1, np.floor(edges[1:] / bin_w).astype(int))
-eq = (centers / centers[0]) ** 0.4      # highs carry less energy, boost them
-
+eq = (centers / centers[0]) ** 0.2     # highs carry less energy, boost them
 bars = np.zeros(BARS)
 fall = np.zeros(BARS)
 sens = 1.0
+peaks = np.full(BARS, 0.01)
 
 fig, ax = plt.subplots(figsize=(10, 4))
 fig.patch.set_facecolor("black")
@@ -73,7 +73,7 @@ for r in cont:
 
 
 def update(_):
-    global bars, fall, sens
+    global bars, fall, sens, peaks
     with lock:
         x = ring.copy()
     spec = np.abs(np.fft.rfft(x * window)) * 2 / window.sum()
