@@ -10,6 +10,25 @@ The fundamentals behind this repository.
  
 **Input and output:** `input()` reads text from the user, `print()` shows output.
 
+**Operators:** arithmetic (`+ - * / // % **`), comparison (`== != < >`), logical (`and or not`).
+ 
+**Conditions and loops:** `if`, `elif`, `else` for decisions; `for` and `while` for repetition.
+ 
+**Collections:** list (ordered, changeable), tuple (ordered, fixed), set (unique items), dictionary (key-value pairs).
+ 
+**Functions:** reusable blocks of code defined with `def`.
+ 
+**Modules and packages:** `import` brings in existing code; `pip` installs packages.
+ 
+```python
+def greet(name):
+    return f"Hello, {name}!"
+ 
+for person in ["Asha", "Ravi"]:
+    print(greet(person))
+```
+
+
 ## arial
 
 arial listens to your system audio and draws live frequency bars directly in the terminal.
