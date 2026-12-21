@@ -1,6 +1,14 @@
 # Py.learning
-
+ 
 My Python learning repository, including **arial**, a terminal audio visualiser.
+ 
+## Python basics
+ 
+The fundamentals behind this repository.
+ 
+**Variables and data types:** `int`, `float`, `str`, `bool`. A variable's type is set by the value you assign.
+ 
+**Input and output:** `input()` reads text from the user, `print()` shows output.
 
 ## arial
 
