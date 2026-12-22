@@ -3,7 +3,8 @@ import numpy as np
 import time
 import threading
 import sys
-import shutil
+import shutil, subprocess
+import platform
 
 SR = 48000
 CHUNK = 512
@@ -25,21 +26,33 @@ def make_bands(n):
     eq = (centers / centers[0]) ** 0.2
     return centers, lo, hi, eq
 
+def get_input():
+    if platform.system() == "Darwin":
+        def find():
+            for m in sc.all_microphones():
+                if any(k in m.name.lower() for k in ("blackhole", "loopback", "soundflower")):
+                    return m
+        m = find()
+        if m:
+            return m
+        if shutil.which("brew"):
+            ans = input("BlackHole not found. Install it now with Homebrew? (y/n): ")
+            if ans.strip().lower() == "y":
+                subprocess.run(["brew", "install", "blackhole-2ch"])
+                print("Installed. Restart your Mac if arial still can't see it, " "then set up the Multi-Output Device (see README).")
+        raise SystemExit("arial needs BlackHole on macOS: brew install blackhole-2ch")
+    speaker = sc.default_speaker()
+    return sc.get_microphone(id=str(speaker.name), include_loopback=True)
+            
 
 def main():
+    loopback = get_input()
+    
     # Terminal setup
     sys.stdout.write("\033[2J")
     sys.stdout.write("\033[?25l")
     sys.stdout.flush()
 
-    #get default output device
-    speaker  = sc.default_speaker()
-    print("Output device:", speaker.name)
-    #Get loopback interface
-    loopback = sc.get_microphone(
-        id = speaker.name,
-        include_loopback = True
-    )
 
     ring = np.zeros(FFT_SIZE)
     lock = threading.Lock()
